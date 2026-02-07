@@ -1,18 +1,19 @@
-
+"""
+Docstring for plugin
+"""
 
 import wx
 
-
 class FormatPainterPlugin():
 
-    def __init__(self,):
+    def __init__(self,board):
         self.source = None
+        self.source = self.get_source(board)
 
     def GetSelectedFootprints(self,board):
         return [f for f in board.GetFootprints() if f.IsSelected()]
 
-
-    def on_pick(self, event,board, source_lbl):
+    def get_source(self, board):
         sel = self.GetSelectedFootprints(board)
 
         if len(sel) != 1:
@@ -20,9 +21,9 @@ class FormatPainterPlugin():
             return
 
         self.source = sel[0]
-        source_lbl.SetLabel(
-            f"Source: {self.source.GetReference()} ({self.source.GetFPID().GetLibItemName()})"
-        )
+
+        return self.source.GetReference()
+
 
     def get_targets(self,board):
         fps = board.GetFootprints()
@@ -53,7 +54,6 @@ class FormatPainterPlugin():
 
         return out
 
-
     def on_preview(self, event):
         if not self.source:
             wx.MessageBox("Pick a source first")
@@ -62,15 +62,43 @@ class FormatPainterPlugin():
         targets = self.get_targets()
         wx.MessageBox(f"{len(targets)} footprints will be affected", "Preview")
 
-    def on_apply(self, event,board):
+    def on_apply(self, event,board, source, cb_rot, cb_pos, targets):
         if not self.source:
             wx.MessageBox("Pick a source first")
             return
 
-        # board = pcbnew.GetBoard()
-        # board.SaveCopyInUndoList()
+        format = self.capture_format(source["source"])
 
-        fmt = capture_format(self.source, self)
+        for target in targets:
+            self.apply_format(format, target)
 
-        for fp in self.get_targets(board):
-            apply_format(fmt, fp, self)
+    def apply_format(self, format, target):
+        if not format:
+            return
+
+        if "ref_size" in format and format["ref_size"]:
+            target.Reference().SetTextSize(format["ref_size"])
+
+        if "ref_thick" in format and format["ref_thick"]:
+            target.Reference().SetTextThickness(format["ref_thick"])
+
+        # if "ref_pos" in format and format["ref_pos"]:
+        #     target.Reference().SetPosition(format["ref_pos"])
+
+        if "ref_orient" in format and format["ref_orient"]:
+            target.Reference().SetTextAngle(format["ref_orient"])
+
+        
+        
+    def capture_format(self, source):
+        
+        data = {
+            "ref": source.GetReference() if source.GetReference() else None,
+            "ref_size": source.Reference().GetTextSize() if source.Reference() else None,
+            "ref_thick": source.Reference().GetTextThickness() if source.Reference() else None,
+            "ref_pos": source.Reference().GetPosition() if source.Reference() else None,
+            "ref_orient": source.Reference().GetTextAngle() if source.Reference() else None,
+        }
+       
+
+        return data
