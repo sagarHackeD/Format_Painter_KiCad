@@ -5,32 +5,38 @@ import pcbnew
 class FormatPainterDialog(wx.Dialog):
     def __init__(self, parent, board, fmtp, source):
         super().__init__(parent, title="Format Painter", size=(360, 420))
-
         self.source = source
 
-        self.lab = f"Source: {self.source['source'].GetReference() if self.source['source'] else 'Source: None'}"
+
+        source_available = bool(self.source["source"])
+
+
+        self.lab = f"Source: {self.source['source'].GetReference() if source_available else 'None'}"
 
         panel = wx.Panel(self)
         vbox = wx.BoxSizer(wx.VERTICAL)
 
-        wx.MessageBox(str(self.source), "Format Painter", wx.OK | wx.ICON_INFORMATION)
+        # wx.MessageBox(str(self.source), "Format Painter", wx.OK | wx.ICON_INFORMATION)
 
         # Source
         self.pick_btn = wx.Button(panel, label="Pick Selected")
         self.source_label = wx.StaticText(panel, label=self.lab)
 
-        vbox.Add(self.pick_btn, 0, wx.ALL, 5)
-        vbox.Add(self.source_label, 0, wx.ALL, 5)
+        hbox = wx.BoxSizer(wx.HORIZONTAL)
+        hbox.Add(self.source_label, 0, wx.ALL, 5)
+        hbox.Add(self.pick_btn, 0, wx.ALL, 5)
+
+        vbox.Add(hbox, 0, wx.ALL, 5)
 
         # Options
-        # self.cb_pads = wx.CheckBox(panel, label="Pads")
-        # self.cb_text = wx.CheckBox(panel, label="Text")
-        # self.cb_graphics = wx.CheckBox(panel, label="Graphics")
-        # self.cb_fp = wx.CheckBox(panel, label="Footprint Properties")
+        self.cb_pads = wx.CheckBox(panel, label="Pads")
+        self.cb_text = wx.CheckBox(panel, label="Text")
+        self.cb_graphics = wx.CheckBox(panel, label="Graphics")
+        self.cb_fp = wx.CheckBox(panel, label="Footprint Properties")
         self.cb_rot = wx.CheckBox(panel, label="Rotation")
         self.cb_pos = wx.CheckBox(panel, label="Position")
 
-        for cb in (self.cb_rot, self.cb_pos):
+        for cb in (self.cb_rot, self.cb_pos, self.cb_pads, self.cb_text, self.cb_graphics, self.cb_fp):
             cb.SetValue(True)
             vbox.Add(cb, 0, wx.ALL, 4)
 
@@ -56,6 +62,12 @@ class FormatPainterDialog(wx.Dialog):
         vbox.Add(hbox, 0, wx.EXPAND)
 
         panel.SetSizer(vbox)
+
+        for w in (self.cb_rot, self.cb_pos, self.cb_pads, self.cb_text, self.cb_graphics, self.cb_fp,
+                  self.rb_selected, self.rb_name, self.rb_prefix, self.rb_padcount,):
+            w.Enable(source_available)
+
+        
 
         # Events
         self.pick_btn.Bind(wx.EVT_BUTTON, lambda e: self.on_pick(board))

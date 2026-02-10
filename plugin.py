@@ -4,13 +4,13 @@ Docstring for plugin
 
 import wx
 
-class FormatPainterPlugin():
 
-    def __init__(self,board):
+class FormatPainterPlugin:
+    def __init__(self, board):
         self.source = None
-        self.source = self.get_source(board)
+        # self.source = self.get_source(board)
 
-    def GetSelectedFootprints(self,board):
+    def GetSelectedFootprints(self, board):
         return [f for f in board.GetFootprints() if f.IsSelected()]
 
     def get_source(self, board):
@@ -24,8 +24,7 @@ class FormatPainterPlugin():
 
         return self.source.GetReference()
 
-
-    def get_targets(self,board):
+    def get_targets(self, board):
         fps = board.GetFootprints()
         src = self.source
         out = []
@@ -62,9 +61,9 @@ class FormatPainterPlugin():
         targets = self.get_targets()
         wx.MessageBox(f"{len(targets)} footprints will be affected", "Preview")
 
-    def on_apply(self, event,board, source, cb_rot, cb_pos, targets):
+    def on_apply(self, event, board, source, cb_rot, cb_pos, targets):
         if not self.source:
-            wx.MessageBox("Pick a source first")
+            wx.MessageBox("Pick a source first this should not happen")
             return
 
         format = self.capture_format(source["source"])
@@ -88,17 +87,26 @@ class FormatPainterPlugin():
         if "ref_orient" in format and format["ref_orient"]:
             target.Reference().SetTextAngle(format["ref_orient"])
 
-        
-        
+        if "knockout" in format and format["knockout"]:
+            target.SetAttribute("Knockout", format["knockout"])
+
     def capture_format(self, source):
-        
+
         data = {
             "ref": source.GetReference() if source.GetReference() else None,
-            "ref_size": source.Reference().GetTextSize() if source.Reference() else None,
-            "ref_thick": source.Reference().GetTextThickness() if source.Reference() else None,
+            "ref_size": source.Reference().GetTextSize()
+            if source.Reference()
+            else None,
+            "ref_thick": source.Reference().GetTextThickness()
+            if source.Reference()
+            else None,
             "ref_pos": source.Reference().GetPosition() if source.Reference() else None,
-            "ref_orient": source.Reference().GetTextAngle() if source.Reference() else None,
+            "ref_orient": source.Reference().GetTextAngle()
+            if source.Reference()
+            else None,
+            "knockout": source.GetAttribute("Knockout")
+            if source.GetAttribute("Knockout")
+            else None,
         }
-       
 
         return data

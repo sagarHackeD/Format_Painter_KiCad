@@ -35,6 +35,6 @@ class FormatPainter(pcbnew.ActionPlugin):
 
         fmt = FormatPainterDialog(None, board, fmtp, self.source)
         fmt.ShowModal()
-        self.source = fmt.source
+        self.source = fmt.source    # save the source for next time
         fmt.Destroy()
 
