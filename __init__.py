@@ -5,13 +5,14 @@ import traceback
 from pathlib import Path
 
 BASE_DIR = Path(__file__).parent
-LOG_FILE = os.path.join(BASE_DIR, "Error.log")
+LOG_FILE = os.path.join(BASE_DIR, "log.log")
 
 try:
-    from .format_painter import FormatPainter
+    from .frormat_painter import FormatPainter
     FormatPainter().register()
 
-    os.remove(LOG_FILE)  # Clear log on successful load
+    with open(LOG_FILE, "w", encoding="utf-8") as f:
+        f.write("Plugin loaded successfully.")
 
 except Exception:
     with open(LOG_FILE, "w", encoding="utf-8") as f:

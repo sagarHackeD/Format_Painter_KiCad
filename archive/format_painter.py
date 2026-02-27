@@ -31,7 +31,7 @@ class FormatPainter(pcbnew.ActionPlugin):
         """Run the plugin"""
         board = pcbnew.GetBoard()
 
-        fmtp = FormatPainterPlugin(board)
+        fmtp = FormatPainterPlugin()
 
         fmt = FormatPainterDialog(None, board, fmtp, self.source)
         fmt.ShowModal()

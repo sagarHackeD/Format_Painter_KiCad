@@ -6,7 +6,7 @@ import wx
 
 
 class FormatPainterPlugin:
-    def __init__(self, board):
+    def __init__(self):
         self.source = None
         # self.source = self.get_source(board)
 
@@ -24,28 +24,31 @@ class FormatPainterPlugin:
 
         return self.source.GetReference()
 
-    def get_targets(self, board):
+    def get_targets(self, board, dialog=None):
         fps = board.GetFootprints()
         src = self.source
         out = []
+
+        if not src:
+            return out
 
         for fp in fps:
             if fp == src:
                 continue
 
-            if self.rb_selected.GetValue():
+            if dialog and dialog.rb_selected.GetValue():
                 if not fp.IsSelected():
                     continue
 
-            if self.rb_name.GetValue():
+            if dialog and dialog.rb_name.GetValue():
                 if fp.GetFPID().GetLibItemName() != src.GetFPID().GetLibItemName():
                     continue
 
-            if self.rb_prefix.GetValue():
+            if dialog and dialog.rb_prefix.GetValue():
                 if fp.GetReference()[0] != src.GetReference()[0]:
                     continue
 
-            if self.rb_padcount.GetValue():
+            if dialog and dialog.rb_padcount.GetValue():
                 if fp.GetPadCount() != src.GetPadCount():
                     continue
 
@@ -53,42 +56,42 @@ class FormatPainterPlugin:
 
         return out
 
-    def on_preview(self, event):
+    def on_preview(self, _event, board, dialog):
         if not self.source:
-            wx.MessageBox("Pick a source first")
+            wx.MessageBox("Pick a source first", "Format Painter")
             return
 
-        targets = self.get_targets()
+        targets = self.get_targets(board, dialog)
         wx.MessageBox(f"{len(targets)} footprints will be affected", "Preview")
 
-    def on_apply(self, event, board, source, cb_rot, cb_pos, targets):
+    def on_apply(self, _event, _board, source, _cb_rot, _cb_pos, targets):
         if not self.source:
-            wx.MessageBox("Pick a source first this should not happen")
+            wx.MessageBox("Pick a source first this should not happen", "Format Painter")
             return
 
-        format = self.capture_format(source["source"])
+        fmt_data = self.capture_format(source["source"])
 
         for target in targets:
-            self.apply_format(format, target)
+            self.apply_format(fmt_data, target)
 
-    def apply_format(self, format, target):
-        if not format:
+    def apply_format(self, fmt_data, target):
+        if not fmt_data:
             return
 
-        if "ref_size" in format and format["ref_size"]:
-            target.Reference().SetTextSize(format["ref_size"])
+        if "ref_size" in fmt_data and fmt_data["ref_size"]:
+            target.Reference().SetTextSize(fmt_data["ref_size"])
 
-        if "ref_thick" in format and format["ref_thick"]:
-            target.Reference().SetTextThickness(format["ref_thick"])
+        if "ref_thick" in fmt_data and fmt_data["ref_thick"]:
+            target.Reference().SetTextThickness(fmt_data["ref_thick"])
 
-        # if "ref_pos" in format and format["ref_pos"]:
-        #     target.Reference().SetPosition(format["ref_pos"])
+        # if "ref_pos" in fmt_data and fmt_data["ref_pos"]:
+        #     target.Reference().SetPosition(fmt_data["ref_pos"])
 
-        if "ref_orient" in format and format["ref_orient"]:
-            target.Reference().SetTextAngle(format["ref_orient"])
+        if "ref_orient" in fmt_data and fmt_data["ref_orient"]:
+            target.Reference().SetTextAngle(fmt_data["ref_orient"])
 
-        if "knockout" in format and format["knockout"]:
-            target.SetAttribute("Knockout", format["knockout"])
+        if "knockout" in fmt_data and fmt_data["knockout"]:
+            target.SetAttribute("Knockout", fmt_data["knockout"])
 
     def capture_format(self, source):
 
